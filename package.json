@@ -1,0 +1,16 @@
+{
+    "name": "example-crud-dynamo-mongo",
+    "description": "Example CRUD using DynamoDB and MongoDB",
+    "version": "0.0.1",
+    "private": true,
+    "scripts": {
+        "deploy": "sam build && sam deploy --stack-name example-crud-dynamo-mongo-api --s3-bucket crud-artifacts --s3-prefix example --capabilities CAPABILITY_IAM --no-confirm-changeset --parameter-overrides AwsEnv=dev Timestamp=\\\"$(date '+%s')\\\" --no-fail-on-empty-changeset",
+        "start": "sam local start-api --skip-pull-image"
+    },
+    "dependencies": {
+        "@aws-sdk/client-dynamodb": "^3.777.0",
+        "@aws-sdk/lib-dynamodb": "^3.777.0",
+        "mongodb": "^6.15.0",
+        "yup": "^1.6.1"
+    }
+}

@@ -1,0 +1,171 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Product CRUD API with DynamoDB and Mongo
+
+Parameters:
+  MongoDBURI:
+    Description: 'Conection URI to MongoDB Atlas'
+    Type: String
+    Default: 'mongodb://host.docker.internal:27017/aws-example'
+#    Default: 'mongodb+srv://dalo:embipymio@cluster0.oadsv.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0'
+    NoEcho: true
+
+Globals:
+  Function:
+    Timeout: 45
+    Runtime: nodejs18.x
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref ProductsTable
+        MONGODB_URI: !Ref MongoDBURI
+        AWS_REGION: 'us-east-1'
+        AWS_ACCESS_KEY_ID: 'xxxxxx'  # personal account
+        AWS_SECRET_ACCESS_KEY: 'xxxxxx' # personal account
+
+Resources:
+  ProductsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: Products
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+  ## Dynamo
+  CreateDynamoProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dynamodb/handlers/createProduct.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /dynamo/products
+            Method: POST
+
+  GetDynamoProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dynamodb/handlers/getProduct.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /dynamo/products/{id}
+            Method: GET
+
+  UpdateDynamoProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dynamodb/handlers/updateProduct.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /dynamo/products/{id}
+            Method: PUT
+
+  DeleteDynamoProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dynamodb/handlers/deleteProduct.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /dynamo/products/{id}
+            Method: DELETE
+
+  ListDynamoProductsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: dynamodb/handlers/listProducts.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /dynamo/products
+            Method: GET
+ ## Mongo
+  CreateMongoProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: mongodb/handlers/createProduct.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /mongo/products
+            Method: POST
+
+  GetMongoProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: mongodb/handlers/getProduct.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /mongo/products/{id}
+            Method: GET
+
+  UpdateMongoProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: mongodb/handlers/updateProduct.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /mongo/products/{id}
+            Method: PUT
+
+  DeleteMongoProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: mongodb/handlers/deleteProduct.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /mongo/products/{id}
+            Method: DELETE
+
+  ListMongoProductsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: mongodb/handlers/listProducts.handler
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /mongo/products
+            Method: GET
+
+  DynamoDBPermissions:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: DynamoDBAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:GetItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Scan
+                Resource: !GetAtt ProductsTable.Arn
+
